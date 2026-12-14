@@ -1,0 +1,23 @@
+# OS files
+.DS_Store
+
+# Dependencies
+node_modules/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Credentials and local environment
+.env
+.env.*
+secrets/
+*.pem
+*.key
+*.crt
+
+# Local outputs
+*.log
+results/*
+!results/smoke.csv

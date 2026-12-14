@@ -1,0 +1,2081 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Cocktail Party — Evolife Extended</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23040708'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%237dd3fc' stroke-width='1.5'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%237dd3fc'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #040708;
+    --panel: rgba(9, 15, 18, 0.82);
+    --line: rgba(255, 255, 255, 0.075);
+    --line-strong: rgba(255, 255, 255, 0.15);
+    --text: #e8eef0;
+    --muted: #8b9a9f;
+    --dim: #6b7d83;
+    --accent: #7dd3fc;
+    --accent-strong: #38bdf8;
+    --accent-soft: rgba(125, 211, 252, 0.11);
+    --amber: #fbbf24;
+    --orange: #fb923c;
+    --red: #fb7185;
+    --teal: #5eead4;
+    --mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, monospace;
+    --sans: "Inter", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { height: 100%; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background:
+      radial-gradient(ellipse 75% 60% at 14% -12%, rgba(56, 189, 248, 0.08), transparent 62%),
+      radial-gradient(ellipse 55% 50% at 104% 100%, rgba(251, 113, 133, 0.055), transparent 62%),
+      linear-gradient(180deg, #05090b 0%, #040708 100%);
+  }
+
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse at 50% 45%, black 0%, transparent 78%);
+    -webkit-mask-image: radial-gradient(ellipse at 50% 45%, black 0%, transparent 78%);
+  }
+
+  button, input { font: inherit; }
+  button { -webkit-tap-highlight-color: transparent; }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .app {
+    height: 100vh;
+    height: 100dvh;
+    max-width: 1800px;
+    margin: 0 auto;
+    padding: 16px 20px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+  }
+
+  /* ---------- top bar ---------- */
+
+  .topbar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 26px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .brand-mark {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1px solid rgba(125, 211, 252, 0.45);
+    position: relative;
+    flex: 0 0 auto;
+    box-shadow: inset 0 0 12px rgba(125, 211, 252, 0.08);
+  }
+
+  .brand-mark::before,
+  .brand-mark::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+  }
+
+  .brand-mark::before {
+    inset: 4px;
+    border: 1px solid rgba(125, 211, 252, 0.24);
+  }
+
+  .brand-mark::after {
+    inset: 8px;
+    background: var(--accent);
+    box-shadow: 0 0 12px rgba(125, 211, 252, 0.8);
+  }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 10px;
+    line-height: 1;
+    letter-spacing: 0.19em;
+    text-transform: uppercase;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex: 0 0 auto;
+  }
+
+  .topbar-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    font-family: var(--mono);
+    font-size: 10px;
+    line-height: 1;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .topbar-label {
+    color: var(--dim);
+    font-size: 7px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  .live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 9px;
+    border: 1px solid rgba(125, 211, 252, 0.2);
+    border-radius: 999px;
+    background: rgba(125, 211, 252, 0.06);
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+  }
+
+  .live-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 8px currentColor;
+    animation: livePulse 2.2s ease-in-out infinite;
+  }
+
+  .live-pill.paused,
+  .live-pill.stable,
+  .live-pill.limit {
+    color: var(--dim);
+    border-color: rgba(255, 255, 255, 0.09);
+    background: rgba(255, 255, 255, 0.025);
+  }
+
+  .live-pill.stable {
+    color: var(--teal);
+    border-color: rgba(94, 234, 212, 0.22);
+    background: rgba(94, 234, 212, 0.06);
+  }
+
+  .live-pill.limit {
+    color: var(--amber);
+    border-color: rgba(251, 191, 36, 0.22);
+    background: rgba(251, 191, 36, 0.06);
+  }
+
+  .live-pill.paused .live-dot,
+  .live-pill.stable .live-dot,
+  .live-pill.limit .live-dot {
+    animation: none;
+    box-shadow: none;
+  }
+
+  @keyframes livePulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.35; transform: scale(0.78); }
+  }
+
+  /* ---------- layout ---------- */
+
+  .layout {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 356px;
+    gap: 13px;
+  }
+
+  /* ---------- stage ---------- */
+
+  .stage-card {
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: linear-gradient(180deg, rgba(14, 22, 26, 0.88) 0%, rgba(6, 10, 12, 0.95) 100%);
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.28);
+    overflow: hidden;
+  }
+
+  .stage-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(125, 211, 252, 0.24), transparent);
+    pointer-events: none;
+  }
+
+  .stage-head {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 17px 19px 13px;
+  }
+
+  .stage-title { min-width: 0; }
+
+  .title-line {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(27px, 3.1vw, 39px);
+    line-height: 0.98;
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    color: #f2f8f9;
+  }
+
+  .port-badge {
+    flex: 0 0 auto;
+    padding: 4px 6px 3px;
+    border: 1px solid rgba(125, 211, 252, 0.3);
+    border-radius: 5px;
+    background: rgba(125, 211, 252, 0.08);
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 8px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.1em;
+  }
+
+  .subtitle {
+    margin: 8px 0 0;
+    max-width: 560px;
+    color: var(--muted);
+    font-size: 12.5px;
+    line-height: 1.5;
+    letter-spacing: -0.005em;
+  }
+
+  .stage-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 7px;
+    flex: 0 0 auto;
+  }
+
+  .speed-group {
+    display: inline-flex;
+    align-items: stretch;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.018);
+  }
+
+  .speed-group button {
+    appearance: none;
+    border: 0;
+    border-right: 1px solid var(--line);
+    background: transparent;
+    color: var(--dim);
+    padding: 8px 8px;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 150ms ease, color 150ms ease;
+  }
+
+  .speed-group button:last-child { border-right: 0; }
+  .speed-group button:hover { color: var(--muted); background: rgba(255, 255, 255, 0.04); }
+  .speed-group button.active { color: var(--accent); background: rgba(125, 211, 252, 0.13); }
+
+  .btn {
+    appearance: none;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.028);
+    color: var(--text);
+    padding: 8px 11px;
+    font-size: 11.5px;
+    font-weight: 500;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 150ms ease, border-color 150ms ease, transform 150ms ease, color 150ms ease;
+  }
+
+  .btn:hover { background: rgba(255, 255, 255, 0.065); border-color: var(--line-strong); }
+  .btn:active { transform: translateY(1px); }
+
+  .btn.primary {
+    color: #dff6ff;
+    border-color: rgba(125, 211, 252, 0.3);
+    background: rgba(125, 211, 252, 0.11);
+  }
+
+  .btn.primary:hover { background: rgba(125, 211, 252, 0.17); }
+
+  .canvas-wrap {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    margin: 0 11px;
+    border: 1px solid rgba(255, 255, 255, 0.045);
+    border-radius: 12px;
+    overflow: hidden;
+    background: #040708;
+    isolation: isolate;
+  }
+
+  .canvas-wrap::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 50% 48%, transparent 52%, rgba(0, 0, 0, 0.38) 100%);
+  }
+
+  #scene {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: crosshair;
+    touch-action: none;
+  }
+
+  .canvas-overlay {
+    position: absolute;
+    z-index: 4;
+    pointer-events: none;
+  }
+
+  .top-left { top: 11px; left: 11px; }
+  .top-right { top: 11px; right: 11px; }
+  .bottom-left { bottom: 11px; left: 11px; }
+  .bottom-right { right: 11px; bottom: 11px; }
+
+  .legend-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .legend {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 7px 9px 6px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 8px;
+    background: rgba(4, 8, 10, 0.62);
+    backdrop-filter: blur(9px);
+    -webkit-backdrop-filter: blur(9px);
+  }
+
+  .legend.dim { opacity: 0.35; }
+
+  .legend-title {
+    font-family: var(--mono);
+    font-size: 8px;
+    line-height: 1;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+
+  .noise-scale,
+  .voice-scale {
+    display: block;
+    width: 108px;
+    height: 4px;
+    border-radius: 2px;
+  }
+
+  .noise-scale {
+    background: linear-gradient(90deg, #170b10 0%, #581018 28%, #c02a24 68%, #e33a26 100%);
+    box-shadow: 0 0 12px rgba(251, 113, 133, 0.12);
+  }
+
+  .voice-scale {
+    background: linear-gradient(90deg, #64748b 0%, #38bdf8 30%, #0ea5e9 60%, #2563eb 82%, #1d4ed8 100%);
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.12);
+  }
+
+  .legend-labels {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 8px;
+    line-height: 1;
+    color: var(--muted);
+  }
+
+  .regime-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 10px;
+    border: 1px solid rgba(125, 211, 252, 0.22);
+    border-radius: 999px;
+    background: rgba(125, 211, 252, 0.075);
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    backdrop-filter: blur(9px);
+    -webkit-backdrop-filter: blur(9px);
+    transition: color 220ms ease, border-color 220ms ease, background 220ms ease;
+  }
+
+  .regime-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 8px currentColor;
+  }
+
+  .regime-pill[data-regime="quiet"] {
+    color: #7dd3fc;
+    border-color: rgba(125, 211, 252, 0.22);
+    background: rgba(125, 211, 252, 0.07);
+  }
+
+  .regime-pill[data-regime="rising"] {
+    color: var(--amber);
+    border-color: rgba(251, 191, 36, 0.24);
+    background: rgba(251, 191, 36, 0.075);
+  }
+
+  .regime-pill[data-regime="loud"] {
+    color: var(--orange);
+    border-color: rgba(251, 146, 60, 0.26);
+    background: rgba(251, 146, 60, 0.08);
+  }
+
+  .regime-pill[data-regime="surge"] {
+    color: var(--red);
+    border-color: rgba(251, 113, 133, 0.28);
+    background: rgba(251, 113, 133, 0.09);
+  }
+
+  .regime-pill[data-regime="stable"] {
+    color: var(--teal);
+    border-color: rgba(94, 234, 212, 0.24);
+    background: rgba(94, 234, 212, 0.07);
+  }
+
+  .regime-pill[data-regime="limit"] {
+    color: var(--dim);
+    border-color: rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.035);
+  }
+
+  .hint-bar {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 6px 8px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 7px;
+    background: rgba(4, 8, 10, 0.58);
+    color: var(--dim);
+    font-family: var(--mono);
+    font-size: 8.5px;
+    line-height: 1;
+    backdrop-filter: blur(9px);
+    -webkit-backdrop-filter: blur(9px);
+  }
+
+  .hint-bar span { white-space: nowrap; }
+
+  .hint-bar kbd {
+    display: inline-block;
+    padding: 1px 3px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 3px;
+    color: var(--muted);
+    font: inherit;
+  }
+
+  .field-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    padding: 6px 8px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 7px;
+    background: rgba(4, 8, 10, 0.58);
+    color: var(--dim);
+    font-family: var(--mono);
+    font-size: 7.5px;
+    line-height: 1.2;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    backdrop-filter: blur(9px);
+    -webkit-backdrop-filter: blur(9px);
+  }
+
+  .field-meta strong {
+    color: var(--muted);
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+  }
+
+  .tooltip {
+    position: absolute;
+    z-index: 8;
+    left: 0;
+    top: 0;
+    min-width: 170px;
+    padding: 8px 10px 7px;
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    background: rgba(7, 12, 14, 0.95);
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.46);
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-50%, -100%);
+    transition: opacity 120ms ease;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  .tooltip.below { transform: translate(-50%, 0); }
+  .tooltip.visible { opacity: 1; }
+
+  .tt-title {
+    margin-bottom: 5px;
+    color: var(--text);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+  }
+
+  .tt-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    color: var(--dim);
+    font-family: var(--mono);
+    font-size: 9px;
+    line-height: 1.6;
+  }
+
+  .tt-row strong {
+    color: var(--muted);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stage-footer {
+    flex: 0 0 auto;
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 1px;
+    margin: 11px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--line);
+  }
+
+  .metric {
+    min-width: 0;
+    padding: 9px 10px 8px;
+    background: rgba(8, 13, 15, 0.92);
+  }
+
+  .metric > span {
+    display: block;
+    overflow: hidden;
+    color: var(--dim);
+    font-family: var(--mono);
+    font-size: 8px;
+    line-height: 1.2;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .metric strong {
+    display: flex;
+    align-items: baseline;
+    gap: 2px;
+    margin-top: 4px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.035em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .metric strong small {
+    color: var(--dim);
+    font-size: 8.5px;
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+
+  .stable-metric .metric-bar {
+    height: 2px;
+    margin-top: 6px;
+    border-radius: 1px;
+    background: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+  }
+
+  .stable-metric .metric-bar span {
+    display: block;
+    width: 0%;
+    height: 100%;
+    border-radius: 1px;
+    background: var(--accent);
+    transition: width 120ms linear, background 200ms ease;
+  }
+
+  /* ---------- side panel ---------- */
+
+  .panel {
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding-right: 2px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+  }
+
+  .panel::-webkit-scrollbar { width: 6px; }
+  .panel::-webkit-scrollbar-track { background: transparent; }
+  .panel::-webkit-scrollbar-thumb { border-radius: 3px; background: rgba(255, 255, 255, 0.12); }
+
+  .panel-section {
+    flex: 0 0 auto;
+    padding: 12px 13px 13px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--panel);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .section-head > span:first-child {
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 8.5px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .section-head .hint {
+    color: var(--dim);
+    font-family: var(--mono);
+    font-size: 8.5px;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+
+  .control { margin-bottom: 13px; }
+  .control:last-child { margin-bottom: 0; }
+
+  .control-label {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 6px;
+  }
+
+  .control-label label {
+    color: var(--text);
+    font-size: 11.5px;
+    font-weight: 500;
+    letter-spacing: -0.005em;
+  }
+
+  .control-label output {
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .control-foot {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 4px;
+    color: var(--dim);
+    font-family: var(--mono);
+    font-size: 8px;
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    width: 100%;
+    height: 18px;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 2px;
+    background: linear-gradient(
+      90deg,
+      var(--accent) 0%,
+      var(--accent) var(--pct, 50%),
+      rgba(255, 255, 255, 0.10) var(--pct, 50%),
+      rgba(255, 255, 255, 0.10) 100%
+    );
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    margin-top: -5px;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    background: #f0fbff;
+    box-shadow: 0 0 0 3px rgba(125, 211, 252, 0.11), 0 0 12px rgba(125, 211, 252, 0.34);
+    transition: transform 140ms ease, box-shadow 140ms ease;
+  }
+
+  input[type="range"]:active::-webkit-slider-thumb {
+    transform: scale(1.14);
+    box-shadow: 0 0 0 4px rgba(125, 211, 252, 0.14), 0 0 16px rgba(125, 211, 252, 0.42);
+  }
+
+  input[type="range"]::-moz-range-track {
+    height: 4px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.10);
+  }
+
+  input[type="range"]::-moz-range-progress {
+    height: 4px;
+    border-radius: 2px;
+    background: var(--accent);
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 11px;
+    height: 11px;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    background: #f0fbff;
+    box-shadow: 0 0 0 3px rgba(125, 211, 252, 0.11), 0 0 12px rgba(125, 211, 252, 0.34);
+  }
+
+  .preset-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .preset-btn {
+    appearance: none;
+    min-width: 0;
+    padding: 8px 7px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.025);
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 1.15;
+    text-align: left;
+    cursor: pointer;
+    transition: color 150ms ease, background 150ms ease, border-color 150ms ease;
+  }
+
+  .preset-btn:hover {
+    color: var(--text);
+    border-color: var(--line-strong);
+    background: rgba(255, 255, 255, 0.055);
+  }
+
+  .preset-btn.active {
+    color: var(--accent);
+    border-color: rgba(125, 211, 252, 0.34);
+    background: rgba(125, 211, 252, 0.09);
+  }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 7px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.045);
+  }
+
+  .toggle-row:last-child { padding-bottom: 0; border-bottom: 0; }
+
+  .toggle-row > span {
+    color: var(--text);
+    font-size: 11.5px;
+    font-weight: 400;
+  }
+
+  .switch {
+    position: relative;
+    flex: 0 0 auto;
+    width: 34px;
+    height: 20px;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.07);
+    cursor: pointer;
+    transition: background 180ms ease, border-color 180ms ease;
+  }
+
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #8b9a9f;
+    transition: transform 180ms ease, background 180ms ease, box-shadow 180ms ease;
+  }
+
+  .switch.on {
+    border-color: rgba(125, 211, 252, 0.38);
+    background: rgba(125, 211, 252, 0.16);
+  }
+
+  .switch.on::after {
+    transform: translateX(14px);
+    background: var(--accent);
+    box-shadow: 0 0 9px rgba(125, 211, 252, 0.55);
+  }
+
+  .view-note {
+    display: none;
+    margin-top: 9px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.045);
+    color: var(--dim);
+    font-family: var(--mono);
+    font-size: 8px;
+    line-height: 1.4;
+    letter-spacing: 0.02em;
+  }
+
+  .spark-wrap {
+    height: 66px;
+    border-radius: 6px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.012);
+  }
+
+  .hist-wrap {
+    height: 42px;
+    margin-top: 9px;
+    border-radius: 6px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.012);
+  }
+
+  .attenuation-wrap {
+    height: 68px;
+    border-radius: 6px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.012);
+  }
+
+  #spark, #hist, #groupHist, #attenuation {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .chart-label {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 5px;
+    color: var(--dim);
+    font-family: var(--mono);
+    font-size: 8px;
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+  }
+
+  .chart-label span:last-child {
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .model-note {
+    flex: 0 0 auto;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--panel);
+    overflow: hidden;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .model-note summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 13px;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 8.5px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .model-note summary::-webkit-details-marker { display: none; }
+
+  .model-note summary::after {
+    content: "+";
+    color: var(--dim);
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1;
+  }
+
+  .model-note[open] summary::after { content: "−"; }
+
+  .note-body {
+    padding: 0 13px 13px;
+    color: var(--muted);
+    font-size: 10.5px;
+    line-height: 1.6;
+  }
+
+  .note-body p { margin: 0 0 8px; }
+  .note-body p:last-child { margin-bottom: 0; }
+
+  .note-body strong { color: var(--text); font-weight: 500; }
+
+  .note-body a {
+    color: var(--accent);
+    text-decoration-color: rgba(125, 211, 252, 0.35);
+    text-underline-offset: 2px;
+  }
+
+  .formula {
+    margin: 8px 0 9px;
+    padding: 8px 9px;
+    border: 1px solid rgba(125, 211, 252, 0.12);
+    border-radius: 7px;
+    background: rgba(125, 211, 252, 0.045);
+    color: #bdefff;
+    font-family: var(--mono);
+    font-size: 8.5px;
+    line-height: 1.75;
+    white-space: pre-wrap;
+    overflow-x: auto;
+  }
+
+
+  /* ---------- stage + dynamics side by side ---------- */
+
+  .canvas-overlay.top-left { display: none; }
+
+  .dynamics-legend {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex: 0 0 auto;
+    margin: 2px 0 5px;
+    color: var(--dim);
+    font-family: var(--mono);
+    font-size: 8px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .dynamics-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .dynamics-legend i {
+    display: inline-block;
+    width: 24px;
+    height: 4px;
+    border-radius: 2px;
+  }
+
+  .dynamics-legend .lg-power {
+    background: linear-gradient(90deg, #0a1c24, #0e2c30, #5e161c, #b42a26);
+  }
+
+  .dynamics-legend .lg-voice {
+    background: linear-gradient(90deg, #64748b, #38bdf8, #1d4ed8);
+  }
+
+  .threshold-gauge {
+    flex: 0 0 auto;
+    margin: 2px 0 5px;
+  }
+
+  .threshold-gauge-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    color: var(--dim);
+    font-family: var(--mono);
+    font-size: 8px;
+    line-height: 1;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+  }
+
+  .threshold-gauge-head span:last-child {
+    color: var(--muted);
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .threshold-gauge-track {
+    position: relative;
+    height: 5px;
+    margin-top: 5px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.07);
+  }
+
+  .threshold-gauge-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 0%;
+    border-radius: 3px;
+    background: linear-gradient(90deg, #184648, #aa2c26, #ff6936);
+    transition: width 120ms linear;
+  }
+
+  .threshold-gauge-mark {
+    position: absolute;
+    top: -3px;
+    bottom: -3px;
+    left: 0%;
+    width: 2px;
+    border-radius: 1px;
+    background: var(--amber);
+    box-shadow: 0 0 7px rgba(251, 191, 36, 0.55);
+    display: none;
+  }
+
+  .threshold-gauge.off { opacity: 0.42; }
+
+  .state-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 11px;
+    flex: 0 0 auto;
+    margin: 0 0 2px;
+    color: var(--dim);
+    font-family: var(--mono);
+    font-size: 7.5px;
+    line-height: 1;
+    letter-spacing: 0.03em;
+  }
+
+  .state-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+
+  .state-legend i {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex: 0 0 auto;
+  }
+
+  .state-legend .st-speaker {
+    background: transparent;
+    border: 1.5px solid #f3fbff;
+  }
+
+  .state-legend .st-listener { background: #7dd3fc; }
+  .state-legend .st-threshold { background: #fbbf24; }
+
+  .stage-main {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 10px;
+    margin: 0 11px;
+  }
+
+  .stage-main .canvas-wrap {
+    margin: 0;
+    min-height: 0;
+  }
+
+  .stage-dynamics {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 11px 12px 10px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: rgba(8, 13, 15, 0.72);
+    overflow: hidden;
+  }
+
+  .stage-dynamics .section-head {
+    flex: 0 0 auto;
+    margin-bottom: 4px;
+  }
+
+  .stage-dynamics .spark-wrap {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 120px;
+  }
+
+  .stage-dynamics .hist-wrap {
+    flex: 0 0 82px;
+    height: 82px;
+    margin-top: 4px;
+  }
+
+  .stage-dynamics .chart-label {
+    flex: 0 0 auto;
+    margin-top: 3px;
+  }
+
+  .stage-dynamics .group-hist-wrap { flex-basis: 82px; }
+
+  .threshold-select {
+    width: 100%;
+    margin-top: 2px;
+    padding: 7px 9px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.035);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 10px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  .threshold-select:focus { border-color: rgba(125, 211, 252, 0.45); }
+
+  .threshold-note {
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.045);
+    color: var(--dim);
+    font-family: var(--mono);
+    font-size: 8px;
+    line-height: 1.45;
+    letter-spacing: 0.01em;
+  }
+
+  .regime-pill[data-regime="threshold"] {
+    color: var(--amber);
+    border-color: rgba(251, 191, 36, 0.28);
+    background: rgba(251, 191, 36, 0.08);
+  }
+
+  @media (max-width: 1180px) {
+    .stage-main { grid-template-columns: minmax(0, 1fr) 270px; }
+  }
+
+  @media (max-width: 860px) {
+    .stage-main { grid-template-columns: minmax(0, 1fr); }
+    .stage-dynamics {
+      min-height: 360px;
+      height: 360px;
+    }
+    .stage-main .canvas-wrap { aspect-ratio: 1 / 1; }
+  }
+
+
+  .export-steps-control {
+    margin: 0 0 5px;
+  }
+
+  .export-steps-control .threshold-select {
+    margin-top: 3px;
+  }
+
+  .export-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .export-grid .btn {
+    padding: 7px 8px;
+    font-size: 9px;
+  }
+
+  .file-load {
+    display: block;
+    margin-top: 8px;
+    padding: 8px 9px;
+    border: 1px dashed rgba(255, 255, 255, 0.14);
+    border-radius: 7px;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 9px;
+    text-align: center;
+    cursor: pointer;
+  }
+
+  .file-load:hover {
+    color: var(--text);
+    border-color: rgba(125, 211, 252, 0.35);
+  }
+
+  .file-load input { display: none; }
+
+  .export-note {
+    margin-top: 6px;
+    color: var(--dim);
+    font-family: var(--mono);
+    font-size: 7.5px;
+    line-height: 1.45;
+  }
+
+  .export-status {
+    margin-top: 8px;
+    color: var(--dim);
+    font-family: var(--mono);
+    font-size: 8px;
+    line-height: 1.45;
+  }
+
+  .rec-indicator {
+    position: absolute;
+    top: 11px;
+    left: 11px;
+    z-index: 6;
+    display: none;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 9px;
+    border: 1px solid rgba(251, 113, 133, 0.42);
+    border-radius: 20px;
+    background: rgba(12, 8, 10, 0.82);
+    color: #fecdd3;
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.06em;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .rec-indicator.on { display: inline-flex; }
+
+  .rec-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #fb7185;
+    box-shadow: 0 0 8px rgba(251, 113, 133, 0.7);
+    animation: rec-pulse 0.9s ease-in-out infinite;
+  }
+
+  @keyframes rec-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+
+  /* ---------- responsive ---------- */
+
+  @media (max-width: 1180px) {
+    .layout { grid-template-columns: minmax(0, 1fr) 326px; }
+    .subtitle { max-width: 430px; }
+    .top-left .legend-stack { display: none; }
+    .view-note { display: block; }
+  }
+
+  @media (max-width: 1000px) {
+    body { overflow: auto; }
+    .app { height: auto; min-height: 100vh; min-height: 100dvh; padding: 13px; }
+    .layout { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+    .stage-card { min-height: 0; }
+    .canvas-wrap {
+      flex: 0 0 auto;
+      min-height: 0;
+      aspect-ratio: 1 / 1;
+      max-height: 72vh;
+    }
+    .panel {
+      overflow: visible;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+      padding-right: 0;
+    }
+    .model-note { grid-column: 1 / -1; }
+  }
+
+  @media (max-width: 680px) {
+    .app { padding: 10px; gap: 10px; }
+    .topbar-right { gap: 8px; }
+    .topbar-stat { display: none; }
+    .stage-head { flex-direction: column; padding: 14px 14px 11px; }
+    .stage-actions { justify-content: flex-start; width: 100%; }
+    .stage-title h1 { font-size: 29px; }
+    .subtitle { font-size: 11.5px; }
+    .stage-main { margin: 0 8px; }
+    .canvas-wrap { min-height: 0; margin: 0; aspect-ratio: 1 / 1; max-height: 70vh; }
+    .stage-dynamics { min-height: 440px; height: auto; padding: 9px 10px; }
+    .stage-footer {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin: 8px;
+    }
+    .stage-footer .metric:last-child { grid-column: 1 / -1; }
+    .panel { grid-template-columns: minmax(0, 1fr); }
+    .top-left .legend-stack { display: none; }
+    .field-meta { display: none; }
+    .hint-bar { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
+  }
+</style>
+<style>
+
+  /* ---------- extended model additions ---------- */
+
+  .mode-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3px;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.018);
+  }
+
+  .mode-group button {
+    appearance: none;
+    border: 0;
+    border-radius: 6px;
+    padding: 7px 6px;
+    background: transparent;
+    color: var(--dim);
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: background 150ms ease, color 150ms ease;
+  }
+
+  .mode-group button:hover { color: var(--muted); background: rgba(255,255,255,0.04); }
+  .mode-group button.active { color: var(--accent); background: rgba(125, 211, 252, 0.12); }
+
+  .mechanism-list { margin-top: 8px; }
+  .mechanism-row { padding: 6px 0; }
+  .mechanism-row.disabled { opacity: 0.36; pointer-events: none; }
+
+  .preset-grid.extended-grid { margin-top: 10px; }
+
+  .advanced-note .note-body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .advanced-note .control { margin-bottom: 0; }
+  .advanced-note .control-label label { font-size: 10.5px; }
+  .advanced-note .control-label output { font-size: 10.5px; }
+  .advanced-note input[type="range"] { height: 16px; }
+  .advanced-note .control-foot { font-size: 7.5px; }
+
+  .audit-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3px 12px;
+  }
+
+  .audit-row {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 5px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.045);
+    min-width: 0;
+  }
+
+  .audit-row span {
+    color: var(--dim);
+    font-family: var(--mono);
+    font-size: 7.5px;
+    line-height: 1;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .audit-row strong {
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .audit-status.ok { color: var(--teal); }
+  .audit-status.bad { color: var(--red); }
+  .audit-row strong.bad { color: var(--red); }
+  .audit-row strong.warn { color: var(--amber); }
+
+  .regime-pill[data-regime="grouping"],
+  .regime-pill[data-regime="turn-taking"] {
+    color: var(--teal);
+    border-color: rgba(94, 234, 212, 0.24);
+    background: rgba(94, 234, 212, 0.07);
+  }
+
+
+
+  .mechanism-row .switch.disabled { opacity: 0.5; }
+
+  .stage-footer .metric strong .metric-dash {
+    color: var(--dim);
+    font-weight: 400;
+  }
+
+  .field-meta #fieldModeLabel { color: var(--accent); }
+
+  .tiny-chart-label {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 4px;
+    color: var(--dim);
+    font-family: var(--mono);
+    font-size: 8px;
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+  }
+
+</style>
+</head>
+
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="eyebrow" id="brandEyebrow">Cocktail Party</span>
+      </div>
+      <div class="topbar-right">
+        <span class="topbar-stat"><span class="topbar-label">Seed</span><span id="seedReadout">00000001</span></span>
+        <span class="topbar-stat"><span class="topbar-label">Step</span><span id="stepReadout">0000</span></span>
+        <span class="live-pill" id="livePill">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span id="liveLabel">Live</span>
+        </span>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="stage-card" aria-label="Cocktail party simulation">
+        <div class="stage-head">
+          <div class="stage-title">
+            <div class="title-line">
+              <h1>Cocktail Party</h1>
+              <span class="port-badge" id="modeBadge" title="Baseline reproduces the original 1:1 Evolife model; Extended adds interlocutor walking, turn-taking and a threshold stop.">EXT</span>
+            </div>
+            <p class="subtitle" id="subtitle">Guests walk toward the loudest voice they hear, back away when it gets louder than they can bear, and share the floor when turn-taking is on.</p>
+          </div>
+          <div class="stage-actions">
+            <button type="button" class="btn primary" id="playBtn">Pause</button>
+            <button type="button" class="btn" id="stepBtn">Step</button>
+            <button type="button" class="btn" id="resetBtn">Reset</button>
+            <button type="button" class="btn" id="reseedBtn">Reseed</button>
+          </div>
+        </div>
+
+        <div class="stage-main">
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="scene" aria-label="A square grid showing acoustic power, guests, interlocutor links and conversation groups. Hover a cell to inspect it."></canvas>
+
+          <div class="canvas-overlay top-left">
+            <div class="legend-stack" aria-hidden="true">
+              <div class="legend" id="powerLegend">
+                <span class="legend-title" id="powerLegendTitle">Power</span>
+                <span class="noise-scale" id="powerScale"></span>
+                <span class="legend-labels"><span>0</span><span id="powerMaxLabel">300</span></span>
+              </div>
+              <div class="legend">
+                <span class="legend-title">Voice</span>
+                <span class="voice-scale"></span>
+                <span class="legend-labels"><span>1</span><span>100</span></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="canvas-overlay top-right">
+            <span class="regime-pill" id="regimePill" data-regime="quiet">
+              <span class="regime-dot" aria-hidden="true"></span>
+              <span id="regimeLabel">Quiet</span>
+            </span>
+          </div>
+
+          <div class="canvas-overlay bottom-left">
+            <div class="hint-bar" aria-hidden="true">
+              <span><kbd>hover</kbd> inspect</span>
+              <span><kbd>space</kbd> pause</span>
+              <span><kbd>step</kbd> advance</span>
+            </div>
+          </div>
+
+          <div class="canvas-overlay bottom-right">
+            <div class="field-meta" aria-hidden="true">
+              <span id="fieldModeLabel">Extended</span>
+              <strong id="torusReadout">100 × 100</strong>
+            </div>
+          </div>
+
+          <div class="rec-indicator" id="recIndicator">
+            <span class="rec-dot" aria-hidden="true"></span>
+            <span id="recLabel">REC</span>
+          </div>
+
+          <div class="pause-overlay" id="pauseOverlay">
+            <span>Paused — press space to resume</span>
+          </div>
+
+          <div class="tooltip" id="tooltip" role="tooltip"></div>
+        </div>
+
+        <div class="stage-dynamics">
+          <div class="section-head">
+            <span>Room dynamics</span>
+            <span class="hint" id="stepSummary">step 0</span>
+          </div>
+          <div class="dynamics-legend" aria-hidden="true">
+            <span><i class="lg-power"></i>Power</span>
+            <span><i class="lg-voice"></i>Voice</span>
+          </div>
+          <div class="threshold-gauge off" id="thresholdGauge" aria-hidden="true">
+            <div class="threshold-gauge-head">
+              <span>mean power</span>
+              <span id="thresholdGaugeValue">0.0 / off</span>
+            </div>
+            <div class="threshold-gauge-track">
+              <span class="threshold-gauge-fill" id="thresholdGaugeFill"></span>
+              <span class="threshold-gauge-mark" id="thresholdGaugeMark"></span>
+            </div>
+          </div>
+          <div class="state-legend" aria-hidden="true">
+            <span><i class="st-speaker"></i>speaker</span>
+            <span><i class="st-listener"></i>listener</span>
+            <span><i class="st-threshold"></i>threshold</span>
+          </div>
+          <div class="spark-wrap">
+            <canvas id="spark" aria-label="Mean voice and capped noise over steps"></canvas>
+          </div>
+          <div class="chart-label"><span>mean voice / capped noise</span><span id="sparkValue">0.0</span></div>
+          <div class="hist-wrap">
+            <canvas id="hist" aria-label="Voice distribution"></canvas>
+          </div>
+          <div class="chart-label"><span>voice distribution</span><span>1 → 100</span></div>
+          <div class="hist-wrap">
+            <canvas id="groupHist" aria-label="Group size distribution"></canvas>
+          </div>
+          <div class="chart-label"><span>group size distribution</span><span id="groupHistRange">1 → 4</span></div>
+        </div>
+        </div>
+
+        <div class="stage-footer" aria-label="Live simulation metrics">
+          <div class="metric">
+            <span>Guests</span>
+            <strong><span id="guestsValue">0</span><small id="guestsTarget">/44</small></strong>
+          </div>
+          <div class="metric">
+            <span>Mean voice</span>
+            <strong><span id="avgVoice">0.0</span><small>/100</small></strong>
+          </div>
+          <div class="metric">
+            <span>Too loud</span>
+            <strong><span id="tooLoudPct">—</span><small id="tooLoudUnit"></small></strong>
+          </div>
+          <div class="metric">
+            <span>Mean group</span>
+            <strong><span id="meanGroup">—</span><small id="groupUnit"></small></strong>
+          </div>
+          <div class="metric">
+            <span>Speakers</span>
+            <strong><span id="speakersValue">0</span></strong>
+          </div>
+          <div class="metric">
+            <span>Conversing</span>
+            <strong><span id="conversingPct">—</span><small id="conversingUnit"></small></strong>
+          </div>
+          <div class="metric">
+            <span>Threshold</span>
+            <strong><span id="thresholdPct">—</span><small id="thresholdUnit"></small></strong>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel" aria-label="Simulation controls">
+        <section class="panel-section">
+          <div class="section-head">
+            <span>Experiment</span>
+            <span class="hint" id="experimentHint">extended</span>
+          </div>
+
+          <div class="mode-group" role="group" aria-label="Model mode">
+            <button type="button" data-mode="extended" class="active" aria-pressed="true">Extended</button>
+            <button type="button" data-mode="baseline" aria-pressed="false">Baseline 1:1</button>
+          </div>
+
+          <div class="mechanism-list" id="mechanismList">
+            <div class="toggle-row mechanism-row" data-mech="mobility">
+              <span>Mobility</span>
+              <button type="button" class="switch on" data-mech-switch="mobility" role="switch" aria-checked="true" aria-label="Enable mobility"></button>
+            </div>
+            <div class="toggle-row mechanism-row" data-mech="turnTaking">
+              <span>Turn-taking</span>
+              <button type="button" class="switch on" data-mech-switch="turnTaking" role="switch" aria-checked="true" aria-label="Enable turn-taking"></button>
+            </div>
+            <div class="toggle-row mechanism-row" data-mech="thresholdEnabled">
+              <span>Threshold stop</span>
+              <button type="button" class="switch" data-mech-switch="thresholdEnabled" role="switch" aria-checked="false" aria-label="Enable noise-threshold stopping"></button>
+            </div>
+          </div>
+
+          <div class="preset-grid extended-grid">
+            <button type="button" class="preset-btn active" data-preset="extended">Extended all</button>
+            <button type="button" class="preset-btn" data-preset="baseline">Baseline 1:1</button>
+            <button type="button" class="preset-btn" data-preset="mobility">Mobility only</button>
+            <button type="button" class="preset-btn" data-preset="turn">Turn-taking only</button>
+            <button type="button" class="preset-btn" data-preset="noTurn">No turn-taking</button>
+            <button type="button" class="preset-btn" data-preset="threshold">Threshold only</button>
+            <button type="button" class="preset-btn" data-preset="allThreshold">All + threshold</button>
+            <button type="button" class="preset-btn" data-preset="randomTurns">Random turns</button>
+            <button type="button" class="preset-btn" data-preset="longTurns">Long turns</button>
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-head">
+            <span>Room parameters</span>
+            <span class="hint">change restarts</span>
+          </div>
+
+          <div class="control">
+            <div class="control-label">
+              <label for="population">Population</label>
+              <output id="populationVal" for="population">44</output>
+            </div>
+            <input id="population" type="range" min="1" max="200" step="1" value="44">
+            <div class="control-foot"><span>pre-placed guests</span><span>guests</span></div>
+          </div>
+
+          <div class="control">
+            <div class="control-label">
+              <label for="influence">Influence</label>
+              <output id="influenceVal" for="influence">100</output>
+            </div>
+            <input id="influence" type="range" min="0" max="200" step="1" value="100">
+            <div class="control-foot"><span>max voice reaches 1 here</span><span>distance</span></div>
+          </div>
+
+          <div class="control">
+            <div class="control-label">
+              <label for="snr">SNR</label>
+              <output id="snrVal" for="snr">20</output>
+            </div>
+            <input id="snr" type="range" min="1" max="100" step="1" value="20">
+            <div class="control-foot"><span>voice above local noise</span><span>additive</span></div>
+          </div>
+
+          <div class="control">
+            <div class="control-label">
+              <label for="gridSize">Grid size</label>
+              <output id="gridSizeVal" for="gridSize">100</output>
+            </div>
+            <input id="gridSize" type="range" min="50" max="140" step="1" value="100">
+            <div class="control-foot"><span>side of the torus</span><span>cells</span></div>
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-head">
+            <span>Walking</span>
+            <span class="hint" id="maxHearingHint">0 too loud</span>
+          </div>
+
+          <div class="control">
+            <div class="control-label">
+              <label for="maxHearing">Max hearing</label>
+              <output id="maxHearingVal" for="maxHearing">200</output>
+            </div>
+            <input id="maxHearing" type="range" min="10" max="400" step="1" value="200">
+            <div class="control-foot"><span>most sound a guest will stand</span><span>power</span></div>
+          </div>
+
+          <div class="threshold-note">Each guest walks one cell per step toward the loudest voice it hears (its interlocutor), but never onto a cell where the total sound it would hear is above max hearing. Once the conversation is viable (the interlocutor's signal is at least everything else it hears) it stops walking and stays grouped with its interlocutor. If the sound at its own cell is already above max hearing, it drops its interlocutor, stops talking and steps toward a quieter cell, then picks again. A guest without an interlocutor is silent and in no group.</div>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-head">
+            <span>Threshold stop</span>
+            <span class="hint" id="thresholdHint">off</span>
+          </div>
+
+          <div class="control">
+            <div class="control-label">
+              <label for="threshold">Stop threshold</label>
+              <output id="thresholdVal" for="threshold">50</output>
+            </div>
+            <input id="threshold" type="range" min="0" max="200" step="1" value="50">
+            <div class="control-foot"><span>stop when the selected input reaches</span><span>power</span></div>
+          </div>
+
+          <div class="control">
+            <div class="control-label">
+              <label for="thresholdShare">Share with a threshold</label>
+              <output id="thresholdShareVal" for="thresholdShare">30%</output>
+            </div>
+            <input id="thresholdShare" type="range" min="0" max="100" step="1" value="30">
+            <div class="control-foot"><span>the rest never use this stop</span><span>%</span></div>
+          </div>
+
+          <div class="control">
+            <div class="control-label">
+              <label for="thresholdSource">Threshold input</label>
+              <output id="thresholdSourceVal" for="thresholdSource">room mean</output>
+            </div>
+            <select id="thresholdSource" class="threshold-select">
+              <option value="room" selected>Room mean power</option>
+              <option value="local">Local power at guest</option>
+            </select>
+            <div class="control-foot"><span>what the threshold reads</span><span>source</span></div>
+          </div>
+
+          <div class="control">
+            <div class="control-label">
+              <label for="thresholdHysteresis">Resume hysteresis</label>
+              <output id="thresholdHysteresisVal" for="thresholdHysteresis">5</output>
+            </div>
+            <input id="thresholdHysteresis" type="range" min="0" max="50" step="1" value="5">
+            <div class="control-foot"><span>resume below threshold − this</span><span>power</span></div>
+          </div>
+
+          <div class="threshold-note">A threshold holder stops when the input reaches the threshold and starts talking again once it falls below threshold − hysteresis. The gap stops guests flickering on and off at the boundary; 0 means they resume as soon as it dips under. Values are in acoustic power units.</div>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-head">
+            <span>Mechanism audit</span>
+            <span class="hint" id="auditHint">checks 0</span>
+          </div>
+          <div class="audit-grid">
+            <div class="audit-row"><span>Rules</span><strong id="auditStatus" class="audit-status ok">OK</strong></div>
+            <div class="audit-row"><span>Mobility</span><strong id="auditMoves">0 moves</strong></div>
+            <div class="audit-row"><span>Threshold</span><strong id="auditThreshold">off</strong></div>
+            <div class="audit-row"><span>Threshold events</span><strong id="auditThresholdEvents">0 stops · 0 resumes</strong></div>
+            <div class="audit-row"><span>Turn-taking</span><strong id="auditTurn">0 / 0</strong></div>
+            <div class="audit-row"><span>Turn duration</span><strong id="auditTurnDuration">—</strong></div>
+            <div class="audit-row"><span>Viable</span><strong id="auditEarshot">0 / 0</strong></div>
+            <div class="audit-row"><span>Group heard</span><strong id="auditGroup">—</strong></div>
+            <div class="audit-row"><span>Duty cycle</span><strong id="auditDuty">—</strong></div>
+            <div class="audit-row"><span>Mean power</span><strong id="auditPower">0.0</strong></div>
+            <div class="audit-row"><span>Active voice</span><strong id="auditActiveVoice">0.0</strong></div>
+          </div>
+        </section>
+
+        <details class="model-note advanced-note">
+          <summary>Advanced rules</summary>
+          <div class="note-body">
+            <div class="control">
+              <div class="control-label"><label for="groupRadius">Group radius</label><output id="groupRadiusVal" for="groupRadius">2</output></div>
+              <input id="groupRadius" type="range" min="1" max="8" step="1" value="2">
+              <div class="control-foot"><span>Manhattan merge radius</span><span>cells</span></div>
+            </div>
+            <div class="control">
+              <div class="control-label"><label for="maxGroupSize">Max group size</label><output id="maxGroupSizeVal" for="maxGroupSize">4</output></div>
+              <input id="maxGroupSize" type="range" min="2" max="8" step="1" value="4">
+              <div class="control-foot"><span>empirical conversation cap</span><span>guests</span></div>
+            </div>
+            <div class="control">
+              <div class="control-label"><label for="earshotMargin">Earshot margin</label><output id="earshotMarginVal" for="earshotMargin">2</output></div>
+              <input id="earshotMargin" type="range" min="0" max="12" step="1" value="2">
+              <div class="control-foot"><span>signal above masking</span><span>units</span></div>
+            </div>
+            <div class="control">
+              <div class="control-label"><label for="turnDurationMode">Turn duration</label><output id="turnDurationModeVal" for="turnDurationMode">fixed</output></div>
+              <select id="turnDurationMode" class="threshold-select">
+                <option value="fixed" selected>Fixed length</option>
+                <option value="random">Random range</option>
+              </select>
+              <div class="control-foot"><span>fixed or drawn per turn</span><span>mode</span></div>
+            </div>
+
+            <div class="control" id="turnFixedControl">
+              <div class="control-label"><label for="turnLength">Fixed turn length</label><output id="turnLengthVal" for="turnLength">1</output></div>
+              <input id="turnLength" type="range" min="1" max="20" step="1" value="1">
+              <div class="control-foot"><span>steps per speaking turn</span><span>steps</span></div>
+            </div>
+
+            <div class="control" id="turnRandomControl" hidden>
+              <div class="control-label"><label for="turnMin">Random min</label><output id="turnMinVal" for="turnMin">1</output></div>
+              <input id="turnMin" type="range" min="1" max="20" step="1" value="1">
+              <div class="control-foot"><span>shortest drawn turn</span><span>steps</span></div>
+            </div>
+
+            <div class="control" id="turnRandomMaxControl" hidden>
+              <div class="control-label"><label for="turnMax">Random max</label><output id="turnMaxVal" for="turnMax">4</output></div>
+              <input id="turnMax" type="range" min="1" max="20" step="1" value="4">
+              <div class="control-foot"><span>longest drawn turn</span><span>steps</span></div>
+            </div>
+          </div>
+        </details>
+
+        <section class="panel-section">
+          <div class="section-head">
+            <span>Attenuation</span>
+            <span class="hint" id="attenuationValue">I = 100</span>
+          </div>
+          <div class="attenuation-wrap">
+            <canvas id="attenuation" aria-label="Attenuation of a maximum voice with distance"></canvas>
+          </div>
+          <div class="chart-label"><span>max voice received vs distance</span><span id="attenuationAtOne">1 at d = 100</span></div>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-head"><span>View</span></div>
+          <div class="toggle-row">
+            <span>Speed</span>
+            <div class="speed-group" role="group" aria-label="Simulation speed, steps per second">
+              <button type="button" data-speed="2" aria-pressed="false">2/s</button>
+              <button type="button" data-speed="8" class="active" aria-pressed="true">8/s</button>
+              <button type="button" data-speed="20" aria-pressed="false">20/s</button>
+              <button type="button" data-speed="40" aria-pressed="false">40/s</button>
+            </div>
+          </div>
+          <div class="toggle-row">
+            <span>Power field</span>
+            <button type="button" class="switch on" id="noiseToggle" role="switch" aria-checked="true" aria-label="Show acoustic power field"><span></span></button>
+          </div>
+          <div class="toggle-row">
+            <span>Grid lines</span>
+            <button type="button" class="switch on" id="gridToggle" role="switch" aria-checked="true" aria-label="Show grid lines"><span></span></button>
+          </div>
+          <div class="toggle-row">
+            <span>Group hulls</span>
+            <button type="button" class="switch on" id="groupsToggle" role="switch" aria-checked="true" aria-label="Show conversation group hulls"><span></span></button>
+          </div>
+          <div class="toggle-row">
+            <span>Interlocutor links</span>
+            <button type="button" class="switch on" id="interlocutorsToggle" role="switch" aria-checked="true" aria-label="Show interlocutor links"><span></span></button>
+          </div>
+          <div class="toggle-row">
+            <span>Speaker waves</span>
+            <button type="button" class="switch on" id="wavesToggle" role="switch" aria-checked="true" aria-label="Show speaker waves"><span></span></button>
+          </div>
+          <div class="toggle-row">
+            <span>Movement trails</span>
+            <button type="button" class="switch on" id="trailsToggle" role="switch" aria-checked="true" aria-label="Show movement trails"><span></span></button>
+          </div>
+          <div class="view-note">Blue = voice · red = power · amber = threshold</div>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-head">
+            <span>Export &amp; replay</span>
+            <span class="hint" id="exportHint">deep trace</span>
+          </div>
+
+          <div class="control export-steps-control">
+            <div class="control-label"><label for="exportSteps">Full run length</label><output id="exportStepsVal" for="exportSteps">300 steps</output></div>
+            <select id="exportSteps" class="threshold-select">
+              <option value="100">100 steps</option>
+              <option value="300" selected>300 steps</option>
+              <option value="600">600 steps</option>
+              <option value="1000">1000 steps</option>
+            </select>
+          </div>
+
+          <div class="export-grid">
+            <button type="button" class="btn" id="videoBtn">Full run video</button>
+            <button type="button" class="btn" id="gifBtn">Full run GIF</button>
+            <button type="button" class="btn" id="jsonBtn">Export run JSON</button>
+            <button type="button" class="btn" id="csvBtn">Export steps CSV</button>
+          </div>
+
+          <div class="toggle-row">
+            <span>Deep trace</span>
+            <button type="button" class="switch on" id="traceToggle" role="switch" aria-checked="true" aria-label="Record a deep per-step trace"><span></span></button>
+          </div>
+
+          <label class="file-load" for="loadRun">
+            Load run JSON
+            <input id="loadRun" type="file" accept=".json,application/json">
+          </label>
+
+          <div class="export-status" id="exportStatus">ready · WebM / GIF / JSON</div>
+          <div class="export-note">Full run resets to step 0 and exports the field, Room dynamics and metrics. JSON keeps the deep per-step trace; Load restores the config and seed for a deterministic replay.</div>
+        </section>
+
+        <details class="model-note">
+          <summary>How the model works</summary>
+          <div class="note-body">
+            <p><strong>Baseline 1:1</strong> reproduces the original Evolife process: one guest per step, noise capped at 100, voice set above the local noise, stop after 41 consecutive steps without a voice change.</p>
+            <div class="formula">received = int(voice × Influence / 100 / d)
+R = int(Influence × voice / 100), capped at L/2 − 1
+noise = min(100, Σ received)
+voice ← min(100, noise + SNR)</div>
+            <p><strong>Extended</strong> keeps that voice rule but computes uncapped acoustic <em>power</em> for movement, audibility, grouping and measurement. The population is pre-placed with no fixed partners, and the step order is: pick interlocutors → move → recompute power → threshold stop → groups → speakers → voices → recompute power.</p>
+            <p><strong>Interlocutor:</strong> a guest without one picks the loudest voice reaching its cell. It keeps that choice until the sound at its cell exceeds <em>max hearing</em> (it abandons it) or the interlocutor goes silent. The conversation is <em>viable</em> when signal ≥ competing, where competing = total heard − signal.</p>
+            <p><strong>Mobility:</strong> a guest in a viable conversation stays put. Otherwise it walks one cell per step toward its interlocutor, only onto a cell whose heard sound stays ≤ max hearing. A guest above max hearing instead steps to the quietest neighbouring cell.</p>
+            <p><strong>Turn-taking:</strong> one speaker per active conversation group; the guest with the oldest speaking turn gets the floor. Other guests are silent and contribute no power. Groups are clusters seeded by guest–interlocutor pairs (a viable pair always stays together), bounded at four guests, so the source count is divided by the group size without a giant percolating group.</p>
+            <p><strong>Audit:</strong> the page checks group size, one-speaker-per-group, occupancy, interlocutor validity, threshold silence, and group distance every step. The audit panel must stay at OK.</p>
+            <p>Ported from <a href="https://evolife.telecom-paris.fr/" target="_blank" rel="noopener">Evolife</a> / <span style="font-family: var(--mono)">Apps/Cocktail/Cocktail.py</span> by Jean-Louis Dessalles (CC BY-NC-SA). Design references: <a href="https://arxiv.org/abs/1010.2943" target="_blank" rel="noopener">The Roundtable</a>, active-space bioacoustics, ideal free distribution, and the Lombard effect.</p>
+          </div>
+        </details>
+      </aside>
+    </main>
+  </div>
+
+  <p class="sr-only">Interactive cocktail party simulation with baseline and extended modes. Use the mechanism switches to test mobility, turn-taking and the threshold stop independently. The audit panel reports rule violations. Hover a cell to inspect voice, acoustic power, interlocutor and group status.</p>
+
+  <script src="model.js?v=13"></script>
+  <script src="ui.js?v=13"></script>
+</body>
+</html>

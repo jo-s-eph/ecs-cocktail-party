@@ -1,0 +1,30 @@
+{
+  "name": "ecs-cocktail-party",
+  "version": "2.7.4",
+  "private": true,
+  "description": "Browser implementation of the Evolife cocktail-party model, with mobility, turn-taking and noise-threshold extensions.",
+  "homepage": "https://ecs.jo-s-eph.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jo-s-eph/ecs-cocktail-party.git"
+  },
+  "license": "CC-BY-NC-SA-4.0",
+  "keywords": [
+    "agent-based-model",
+    "complex-systems",
+    "emergence",
+    "cocktail-party-effect",
+    "evolife",
+    "simulation"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "python3 -m http.server 8091",
+    "serve": "python3 -m http.server 8091",
+    "test": "node --test tests/*.test.js",
+    "run": "node runner/run.js",
+    "sweep": "node runner/sweep.js"
+  }
+}
